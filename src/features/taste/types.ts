@@ -28,6 +28,8 @@ export interface TasteProfileAxes {
   relationshipDriven: number;
 }
 
+export type TastePreferenceKey = keyof TasteProfileAxes | keyof TasteTraits;
+
 export interface StreamingContent {
   id: string;
   title: string;
@@ -47,7 +49,7 @@ export interface ContentRating {
 }
 
 export interface TasteAxisResult {
-  axis: 'pace' | 'drive' | 'focus';
+  axis: 'pace' | 'drive' | 'focus' | 'texture';
   leftCode: string;
   rightCode: string;
   selectedCode: string;
@@ -72,7 +74,7 @@ export interface TasteProfileResult extends TasteResultCopy {
   id: string;
   sessionId: string;
   axisResults: TasteAxisResult[];
-  topTraits: Array<keyof TasteProfileAxes>;
+  topTraits: TastePreferenceKey[];
   ratings: ContentRating[];
   skippedContentIds: string[];
   recommendedContentIds: string[];
@@ -84,6 +86,7 @@ export type TasteMbtiResult = TasteProfileResult;
 export interface TasteAnalyticsContent {
   contentId: string;
   averageRating: number;
+  adjustedAverageRating: number;
   votes: number;
 }
 

@@ -7,8 +7,10 @@ interface RatingAnalyticsRow {
   rating: number | string;
 }
 
-const VALID_CODE_PATTERN = /^[A-Z]{3}$/;
+const VALID_CODE_PATTERN = /^[A-Z]{3,12}$/;
 const DEFAULT_LIMIT = 6;
+const BAYESIAN_PRIOR_AVERAGE = 3.7;
+const BAYESIAN_PRIOR_WEIGHT = 6;
 
 function getLimit(value: string | null) {
   const parsed = Number(value);
@@ -64,11 +66,17 @@ export async function GET(request: Request) {
       .map(([contentId, bucket]) => ({
         contentId,
         averageRating: Number((bucket.total / bucket.votes).toFixed(2)),
+        adjustedAverageRating: Number(
+          (
+            (bucket.total + BAYESIAN_PRIOR_AVERAGE * BAYESIAN_PRIOR_WEIGHT) /
+            (bucket.votes + BAYESIAN_PRIOR_WEIGHT)
+          ).toFixed(2)
+        ),
         votes: bucket.votes,
       }))
       .sort((left, right) => {
-        if (right.averageRating !== left.averageRating) {
-          return right.averageRating - left.averageRating;
+        if (right.adjustedAverageRating !== left.adjustedAverageRating) {
+          return right.adjustedAverageRating - left.adjustedAverageRating;
         }
 
         return right.votes - left.votes;

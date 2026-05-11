@@ -1,6 +1,10 @@
 import { NextResponse } from 'next/server';
 import { createSupabaseServerClient } from '@/lib/supabaseServer';
-import { FALLBACK_RESULT_COPY, RESULT_COPY } from '@/features/taste/data/resultCopy';
+import {
+  FALLBACK_RESULT_COPY,
+  LEGACY_RESULT_COPY,
+  RESULT_COPY,
+} from '@/features/taste/data/resultCopy';
 import type { TasteMbtiResult } from '@/features/taste/types';
 
 function isTasteResult(value: unknown): value is TasteMbtiResult {
@@ -57,7 +61,7 @@ export async function GET(request: Request) {
     }
 
     const code = String(resultRow.mbti_code);
-    const copy = RESULT_COPY[code] ?? FALLBACK_RESULT_COPY;
+    const copy = RESULT_COPY[code] ?? LEGACY_RESULT_COPY[code] ?? FALLBACK_RESULT_COPY;
     const result: TasteMbtiResult = {
       ...copy,
       code,

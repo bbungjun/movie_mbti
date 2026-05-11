@@ -387,7 +387,18 @@ const CHARACTER_SVG: Record<string, React.ReactNode> = {
 };
 
 export function TasteResultCharacter({ code, className = '' }: TasteResultCharacterProps) {
-  const character = CHARACTER_SVG[code];
+  const representativeCode: Record<string, string> = {
+    CHASER: 'DCP',
+    WORLDBUILDER: 'ACP',
+    EMPATH: 'AER',
+    OBSERVER: 'DCR',
+    CLOSER: 'AEP',
+    MOODIST: 'ACR',
+  };
+  const character =
+    CHARACTER_SVG[code] ??
+    CHARACTER_SVG[representativeCode[code]] ??
+    CHARACTER_SVG[code.slice(0, 3)];
 
   if (!character) {
     return null;

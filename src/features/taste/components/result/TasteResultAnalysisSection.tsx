@@ -46,11 +46,29 @@ const AXIS_INTERPRETATIONS: Record<string, Record<string, AxisInterpretation>> =
       cue: '케미, 갈등, 화해, 성장의 결이 살아 있는 작품이 잘 맞습니다.',
     },
   },
+  texture: {
+    N: {
+      title: '새로움과 의외성',
+      body: '낯선 설정, 톤의 변화, 익숙한 소재를 새롭게 다루는 방식에 흥미가 올라가는 편입니다.',
+      cue: '추천은 콘셉트가 선명하거나 형식이 낯설고 예측하기 어려운 작품이 잘 맞습니다.',
+    },
+    S: {
+      title: '완성감과 회수',
+      body: '작품이 처음 건 약속을 지키고 감정이나 서사를 분명하게 마무리할 때 만족감이 커집니다.',
+      cue: '추천은 호흡이 안정적이고 결말의 회수감이나 정리감이 좋은 작품이 잘 맞습니다.',
+    },
+  },
 } as const;
 
 function getAxisInterpretation(axis: TasteMbtiResult['axisResults'][number]) {
   const axisMap = AXIS_INTERPRETATIONS[axis.axis];
-  return axisMap[axis.selectedCode];
+  return (
+    axisMap?.[axis.selectedCode] ?? {
+      title: getSelectedAxisLabel(axis),
+      body: '이 축은 남긴 별점에서 가장 강하게 드러난 취향 신호를 보여줍니다.',
+      cue: '추천은 이 신호를 평가한 작품과 건너뛴 작품 정보와 함께 반영합니다.',
+    }
+  );
 }
 
 function getSelectedScore(axis: TasteMbtiResult['axisResults'][number]) {
@@ -168,7 +186,7 @@ export function TasteResultAnalysisSection({
           </span>
           분석 축
         </h3>
-        <div className={`mt-2 grid gap-2 ${compact ? 'grid-cols-3' : 'grid-cols-1 md:mt-4 md:gap-4'}`}>
+        <div className={`mt-2 grid gap-2 ${compact ? 'grid-cols-4' : 'grid-cols-1 md:mt-4 md:gap-4'}`}>
           {result.axisResults.map((axis) => (
             <div
               key={axis.axis}

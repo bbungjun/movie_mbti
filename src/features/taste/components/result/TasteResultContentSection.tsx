@@ -136,7 +136,7 @@ export function TasteResultContentSection({
                       <path d="M2 11a1 1 0 011-1h1a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM7 7a1 1 0 011-1h1a1 1 0 011 1v9a1 1 0 01-1 1H8a1 1 0 01-1-1V7zM12 4a1 1 0 011-1h1a1 1 0 011 1v12a1 1 0 01-1 1h-1a1 1 0 01-1-1V4zM17 9a1 1 0 011-1h1a1 1 0 011 1v7a1 1 0 01-1 1h-1a1 1 0 01-1-1V9z" />
                     </svg>
                   </span>
-                  {result.code} 유형이 높게 준 작품
+                  {result.title} 유형이 높게 준 작품
                 </h3>
                 <p className="mt-2 text-xs leading-relaxed text-neutral-500 md:text-sm">
                   같은 결과 코드를 받은 사용자들의 평점을 모아 평균 별점이 높은

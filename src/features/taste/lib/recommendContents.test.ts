@@ -47,6 +47,18 @@ const SAMPLE_AXES: TasteAxisResult[] = [
     leftScore: 0.69,
     rightScore: 0.31,
   },
+  {
+    axis: 'texture',
+    leftCode: 'N',
+    rightCode: 'S',
+    selectedCode: 'N',
+    label: '감상 질감',
+    leftLabel: '새로움',
+    rightLabel: '완성감',
+    confidence: 'medium',
+    leftScore: 0.62,
+    rightScore: 0.38,
+  },
 ];
 
 describe('recommendContents', () => {
@@ -55,9 +67,9 @@ describe('recommendContents', () => {
 
     expect(recommendations).toEqual([
       'the-8-show',
-      'gyeongseong-creature',
       'a-killer-paradox',
       'mask-girl',
+      'gyeongseong-creature',
     ]);
   });
 
@@ -72,5 +84,18 @@ describe('recommendContents', () => {
       true
     );
     expect(new Set(recommendations).size).toBe(recommendations.length);
+  });
+
+  it('uses analytics as a Bayesian boost when enough same-type ratings exist', () => {
+    const recommendations = recommendContents(SAMPLE_RATINGS, SAMPLE_AXES, ['dp'], [
+      {
+        contentId: 'signal',
+        averageRating: 5,
+        adjustedAverageRating: 5,
+        votes: 100,
+      },
+    ]);
+
+    expect(recommendations[0]).toBe('signal');
   });
 });

@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { RESULT_COPY } from '../data/resultCopy';
-import { ContentRating } from '../types';
+import { LEGACY_RESULT_COPY, RESULT_COPY } from '../data/resultCopy';
 import { analyzeTasteMbti } from './analyzeTasteMbti';
 
 const SAMPLE_RATINGS = [
@@ -12,7 +11,7 @@ const SAMPLE_RATINGS = [
 ];
 
 describe('analyzeTasteMbti', () => {
-  it('builds the expected profile result for a fixed ratings fixture', () => {
+  it('builds a four-axis profile result for a fixed ratings fixture', () => {
     const result = analyzeTasteMbti(
       SAMPLE_RATINGS,
       'session-1',
@@ -22,20 +21,29 @@ describe('analyzeTasteMbti', () => {
 
     expect(result.id).toBe('result-1');
     expect(result.sessionId).toBe('session-1');
-    expect(result.code).toBe('DCP');
+    expect(result.code).toBe('CHASER');
     expect(result.topTraits).toEqual([
       'dopamine',
       'concept',
       'plotDriven',
+      'novelty',
+    ]);
+    expect(result.axisResults.map((axis) => axis.axis)).toEqual([
+      'pace',
+      'drive',
+      'focus',
+      'texture',
     ]);
     expect(result.axisResults.map((axis) => axis.selectedCode)).toEqual([
       'D',
       'C',
       'P',
+      'N',
     ]);
     expect(result.axisResults.map((axis) => axis.confidence)).toEqual([
       'high',
       'high',
+      'medium',
       'medium',
     ]);
     expect(result.skippedContentIds).toEqual(['dp']);
@@ -59,60 +67,57 @@ describe('analyzeTasteMbti', () => {
     ).toBe(true);
   });
 
-  it.each([
-    {
-      code: 'DCP',
-      ratings: [{ contentId: 'squid-game', rating: 5 }],
-    },
-    {
-      code: 'DCR',
-      ratings: [
-        { contentId: 'all-of-us-are-dead', rating: 5 },
-        { contentId: 'gyeongseong-creature', rating: 5 },
-      ],
-    },
-    {
-      code: 'DEP',
-      ratings: [{ contentId: 'bloodhounds', rating: 5 }],
-    },
-    {
-      code: 'DER',
-      ratings: [{ contentId: 'all-of-us-are-dead', rating: 5 }],
-    },
-    {
-      code: 'ACP',
-      ratings: [{ contentId: 'forest-of-secrets', rating: 5 }],
-    },
-    {
-      code: 'ACR',
-      ratings: [{ contentId: 'alchemy-of-souls', rating: 5 }],
-    },
-    {
-      code: 'AEP',
-      ratings: [{ contentId: 'the-glory', rating: 5 }],
-    },
-    {
-      code: 'AER',
-      ratings: [{ contentId: 'when-life-gives-you-tangerines', rating: 5 }],
-    },
-  ] satisfies Array<{ code: keyof typeof RESULT_COPY; ratings: ContentRating[] }>)(
-    'classifies ratings as $code and returns the matching result copy',
-    ({ code, ratings }) => {
-      const result = analyzeTasteMbti(
-        ratings,
-        `session-${code}`,
-        `result-${code}`
-      );
+  it('contains result copy for the six public result clusters', () => {
+    const expectedCodes = [
+      'CHASER',
+      'WORLDBUILDER',
+      'EMPATH',
+      'OBSERVER',
+      'CLOSER',
+      'MOODIST',
+    ];
 
-      expect(result.code).toBe(code);
-      expect(result.axisResults.map((axis) => axis.selectedCode).join('')).toBe(
-        code
-      );
-      expect(result.title).toBe(RESULT_COPY[code].title);
-      expect(result.subtitle).toBe(RESULT_COPY[code].subtitle);
-      expect(result.description).toBe(RESULT_COPY[code].description);
-      expect(result.strengths).toEqual(RESULT_COPY[code].strengths);
-      expect(result.watchStyle).toBe(RESULT_COPY[code].watchStyle);
-    }
-  );
+    expect(Object.keys(RESULT_COPY).sort()).toEqual(expectedCodes.sort());
+    expectedCodes.forEach((code) => {
+      expect(RESULT_COPY[code].code).toBe(code);
+      expect(RESULT_COPY[code].title.length).toBeGreaterThan(0);
+    });
+  });
+
+  it('keeps legacy three-letter copy available for old stored results', () => {
+    expect(LEGACY_RESULT_COPY.DCP.code).toBe('DCP');
+    expect(LEGACY_RESULT_COPY.AER.code).toBe('AER');
+    expect(LEGACY_RESULT_COPY.DCPN.code).toBe('DCPN');
+  });
+
+  it('treats low ratings as the opposite taste signal', () => {
+    const liked = analyzeTasteMbti(
+      [{ contentId: 'squid-game', rating: 5 }],
+      'session-liked',
+      'liked'
+    );
+    const disliked = analyzeTasteMbti(
+      [{ contentId: 'squid-game', rating: 1 }],
+      'session-disliked',
+      'disliked'
+    );
+
+    expect(liked.code).toBe('CHASER');
+    expect(disliked.code).toBe('EMPATH');
+  });
+
+  it('marks sparse or flat evidence as mixed confidence', () => {
+    const result = analyzeTasteMbti(
+      [
+        { contentId: 'squid-game', rating: 3 },
+        { contentId: 'kingdom', rating: 3 },
+      ],
+      'session-flat',
+      'flat'
+    );
+
+    expect(result.axisResults.every((axis) => axis.confidence === 'mixed')).toBe(
+      true
+    );
+  });
 });

@@ -56,7 +56,7 @@ export function TasteResultHero({
                 : 'mt-2 text-5xl md:mt-3 md:text-6xl lg:text-7xl'
             }`}
           >
-            {result.code}
+            {result.title}
           </h1>
 
           <h2
@@ -66,7 +66,7 @@ export function TasteResultHero({
                 : 'mt-1 text-xl md:mt-2 md:text-2xl lg:text-3xl'
             }`}
           >
-            {result.title}
+            6타입 결과
           </h2>
         </div>
       </div>
