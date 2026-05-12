@@ -5,6 +5,7 @@ import {
   LEGACY_RESULT_COPY,
   RESULT_COPY,
 } from '@/features/taste/data/resultCopy';
+import { analyzeTasteMbti } from '@/features/taste/lib/analyzeTasteMbti';
 import type { TasteMbtiResult } from '@/features/taste/types';
 
 function isTasteResult(value: unknown): value is TasteMbtiResult {
@@ -62,6 +63,16 @@ export async function GET(request: Request) {
 
     const code = String(resultRow.mbti_code);
     const copy = RESULT_COPY[code] ?? LEGACY_RESULT_COPY[code] ?? FALLBACK_RESULT_COPY;
+    const ratings = (ratingRows ?? []).map((row) => ({
+      contentId: row.content_id,
+      rating: Number(row.rating),
+    }));
+    const displayAnalysis = analyzeTasteMbti(
+      ratings,
+      resultRow.session_id,
+      resultRow.id,
+      resultRow.skipped_content_ids ?? []
+    );
     const result: TasteMbtiResult = {
       ...copy,
       code,
@@ -69,12 +80,10 @@ export async function GET(request: Request) {
       sessionId: resultRow.session_id,
       axisResults: resultRow.axis_results,
       topTraits: resultRow.top_traits ?? [],
-      ratings: (ratingRows ?? []).map((row) => ({
-        contentId: row.content_id,
-        rating: Number(row.rating),
-      })),
+      ratings,
       skippedContentIds: resultRow.skipped_content_ids ?? [],
       recommendedContentIds: resultRow.recommended_content_ids ?? [],
+      analysisInsights: displayAnalysis.analysisInsights,
       createdAt: resultRow.created_at,
     };
 

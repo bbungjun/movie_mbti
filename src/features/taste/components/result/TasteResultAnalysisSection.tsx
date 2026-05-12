@@ -159,17 +159,45 @@ export function TasteResultAnalysisSection({
           </p>
         </div>
         {!compact ? (
-          <div className="mt-4 rounded-xl bg-white/[0.03] p-4">
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-neutral-500">
-              읽는 법
-            </p>
-            <p className="mt-2 text-sm leading-relaxed text-neutral-300">
-              이 코드는 작품을 좋아하는 이유를 세 갈래로 나눠 본 결과예요.
-              먼저 어떤 속도로 몰입하는지, 그다음 무엇이 이야기를 움직인다고
-              느끼는지, 마지막으로 이야기 전개와 관계 중 어디에 시선이 더 오래 머무는지
-              를 합쳐 해석합니다.
-            </p>
-          </div>
+          result.analysisInsights && result.analysisInsights.length > 0 ? (
+            <div className="mt-4 space-y-2 rounded-xl bg-white/[0.03] p-4">
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-neutral-500">
+                주요 근거
+              </p>
+              {result.analysisInsights.slice(0, 3).map((insight) => (
+                <div key={insight.axis} className="rounded-lg bg-black/20 p-3">
+                  <p className="text-sm font-semibold text-white">
+                    {insight.title}
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-neutral-400">
+                    {insight.body}
+                  </p>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {insight.evidence.slice(0, 2).map((evidence) => (
+                      <span
+                        key={evidence}
+                        className="rounded-md border border-white/10 px-2 py-1 text-[11px] text-neutral-400"
+                      >
+                        {evidence}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="mt-4 rounded-xl bg-white/[0.03] p-4">
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-neutral-500">
+                읽는 법
+              </p>
+              <p className="mt-2 text-sm leading-relaxed text-neutral-300">
+                이 코드는 작품을 좋아하는 이유를 세 갈래로 나눠 본 결과예요.
+                먼저 어떤 속도로 몰입하는지, 그다음 무엇이 이야기를 움직인다고
+                느끼는지, 마지막으로 이야기 전개와 관계 중 어디에 시선이 더 오래 머무는지
+                를 합쳐 해석합니다.
+              </p>
+            </div>
+          )
         ) : null}
       </section>
 

@@ -34,7 +34,7 @@ export function TasteContentCard({
         }`}
       >
         {/* Poster Section */}
-        <div className="relative h-[clamp(280px,52dvh,430px)] overflow-hidden bg-neutral-800 sm:aspect-[2/3] sm:h-auto">
+        <div className="relative h-[clamp(220px,44dvh,380px)] overflow-hidden bg-neutral-800 min-[390px]:h-[clamp(260px,48dvh,410px)] sm:aspect-[2/3] sm:h-auto">
           {/* TMDB already serves CDN-resized posters; direct srcSet avoids cold Vercel optimizer hops between cards. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img

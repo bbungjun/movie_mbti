@@ -30,7 +30,7 @@ export function useTasteTestSubmission(session: TasteTestSession) {
     return () => window.clearTimeout(timeout);
   }, [pendingResultId, router]);
 
-  const submit = useCallback(() => {
+  const submit = useCallback(async () => {
     if (!session.canSubmit || isSubmitting || pendingResultId !== null) {
       return;
     }
@@ -39,19 +39,44 @@ export function useTasteTestSubmission(session: TasteTestSession) {
 
     const sessionId = createNewSession();
     const skippedContentIds = Array.from(session.skippedIds);
-    const result = analyzeTasteMbti(
-      session.serializedRatings,
-      sessionId,
-      undefined,
-      skippedContentIds
-    );
 
-    saveTasteResult(result);
-    persistTasteResult(result).catch((error) => {
-      console.error('Failed to save taste result to database', error);
-    });
-    clearInProgressTest();
-    setPendingResultId(result.id);
+    try {
+      const response = await fetch('/api/taste-results/analyze', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          ratings: session.serializedRatings,
+          skippedContentIds,
+          sessionId,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`Failed to analyze taste result: ${response.status}`);
+      }
+
+      const result = await response.json();
+      saveTasteResult(result);
+      clearInProgressTest();
+      setPendingResultId(result.id);
+    } catch (error) {
+      console.error('Failed to analyze taste result on server', error);
+      const fallbackResult = analyzeTasteMbti(
+        session.serializedRatings,
+        sessionId,
+        undefined,
+        skippedContentIds
+      );
+
+      saveTasteResult(fallbackResult);
+      persistTasteResult(fallbackResult).catch((persistError) => {
+        console.error('Failed to save fallback taste result to database', persistError);
+      });
+      clearInProgressTest();
+      setPendingResultId(fallbackResult.id);
+    }
   }, [
     isSubmitting,
     pendingResultId,

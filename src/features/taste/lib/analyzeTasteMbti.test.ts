@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LEGACY_RESULT_COPY, RESULT_COPY } from '../data/resultCopy';
+import { TmdbContentMetadata } from '../types';
 import { analyzeTasteMbti } from './analyzeTasteMbti';
 
 const SAMPLE_RATINGS = [
@@ -47,6 +48,25 @@ describe('analyzeTasteMbti', () => {
       'medium',
     ]);
     expect(result.skippedContentIds).toEqual(['dp']);
+  });
+
+  it('creates axis-level analysis insights that match the selected axes', () => {
+    const result = analyzeTasteMbti(
+      SAMPLE_RATINGS,
+      'session-1',
+      'result-1',
+      ['dp']
+    );
+
+    expect(result.analysisInsights).toHaveLength(result.axisResults.length);
+    result.axisResults.forEach((axis) => {
+      const insight = result.analysisInsights?.find(
+        (item) => item.axis === axis.axis
+      );
+
+      expect(insight?.title).toContain(axis.label);
+      expect(insight?.evidence.length).toBeGreaterThan(0);
+    });
   });
 
   it('keeps recommendations to unrated and unskipped contents', () => {
@@ -104,6 +124,40 @@ describe('analyzeTasteMbti', () => {
 
     expect(liked.code).toBe('CHASER');
     expect(disliked.code).toBe('EMPATH');
+  });
+
+  it('uses TMDB metadata as a weak auxiliary signal without overriding ratings', () => {
+    const tmdbMetadata: TmdbContentMetadata[] = SAMPLE_RATINGS.map((rating) => ({
+      contentId: rating.contentId,
+      tmdbId: 1000,
+      mediaType: 'tv',
+      voteAverage: rating.rating <= 2 ? 9.8 : 4.2,
+      voteCount: 5000,
+      popularity: rating.rating <= 2 ? 300 : 12,
+      runtime: rating.rating <= 2 ? 85 : 45,
+      keywords:
+        rating.rating <= 2
+          ? ['romance', 'family', 'friendship']
+          : ['survival', 'mystery', 'crime'],
+      cast: [],
+      directors: [],
+      creators: [],
+    }));
+    const result = analyzeTasteMbti(
+      SAMPLE_RATINGS,
+      'session-tmdb',
+      'tmdb',
+      [],
+      { tmdbMetadata }
+    );
+
+    expect(result.code).toBe('CHASER');
+    expect(result.axisResults.map((axis) => axis.selectedCode)).toEqual([
+      'D',
+      'C',
+      'P',
+      'N',
+    ]);
   });
 
   it('marks sparse or flat evidence as mixed confidence', () => {

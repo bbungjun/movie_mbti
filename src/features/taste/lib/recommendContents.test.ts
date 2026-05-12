@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { TasteAxisResult } from '../types';
+import { TasteAxisResult, TmdbContentMetadata } from '../types';
 import { recommendContents } from './recommendContents';
 
 const SAMPLE_RATINGS = [
@@ -84,6 +84,43 @@ describe('recommendContents', () => {
       true
     );
     expect(new Set(recommendations).size).toBe(recommendations.length);
+  });
+
+  it('keeps exclusion rules when TMDB metadata is available', () => {
+    const tmdbMetadata: TmdbContentMetadata[] = [
+      ...SAMPLE_RATINGS.map((rating) => rating.contentId),
+      'the-8-show',
+      'a-killer-paradox',
+      'dp',
+    ].map((contentId, index) => ({
+      contentId,
+      tmdbId: 2000 + index,
+      mediaType: 'tv',
+      voteAverage: 8,
+      voteCount: 1200,
+      popularity: 80,
+      runtime: 55,
+      keywords: ['survival', 'mystery', 'crime'],
+      cast: [],
+      directors: [],
+      creators: [],
+    }));
+    const recommendations = recommendContents(
+      SAMPLE_RATINGS,
+      SAMPLE_AXES,
+      ['dp'],
+      [],
+      tmdbMetadata
+    );
+    const excludedIds = new Set([
+      ...SAMPLE_RATINGS.map((rating) => rating.contentId),
+      'dp',
+    ]);
+
+    expect(recommendations).toHaveLength(4);
+    expect(recommendations.every((contentId) => !excludedIds.has(contentId))).toBe(
+      true
+    );
   });
 
   it('uses analytics as a Bayesian boost when enough same-type ratings exist', () => {

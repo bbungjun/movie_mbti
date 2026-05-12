@@ -3,11 +3,13 @@ import { STREAMING_CONTENTS } from '../data/streamingContents';
 import {
   ContentRating,
   StreamingContent,
+  TasteAnalysisInsight,
   TasteAxisResult,
   TasteMbtiResult,
   TastePreferenceKey,
+  TmdbContentMetadata,
 } from '../types';
-import { recommendContents } from './recommendContents';
+import { RecommendationAnalytics, recommendContentsWithReasons } from './recommendContents';
 
 type AxisName = TasteAxisResult['axis'];
 type AxisSignalMap = Record<AxisName, number>;
@@ -72,6 +74,7 @@ const AXIS_WEIGHT_POWER = 3;
 const CONTENT_WEIGHT_BASE = 0.45;
 const CONTENT_WEIGHT_RANGE = 0.55;
 const RELATIVE_BLEND = 0.15;
+const TMDB_SIGNAL_BLEND = 0.08;
 
 function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
@@ -103,6 +106,57 @@ function getContentAxisSignals(content: StreamingContent): AxisSignalMap {
     focus: (profileAxes.plotDriven - profileAxes.relationshipDriven) / 100,
     texture: (traits.novelty - traits.closure) / 100,
   };
+}
+
+function getTmdbAxisSignals(metadata: TmdbContentMetadata | undefined): AxisSignalMap {
+  if (!metadata) return createEmptyAxisMap();
+
+  const keywordText = metadata.keywords.join(' ').toLowerCase();
+  const hasAnyKeyword = (keywords: string[]) =>
+    keywords.some((keyword) => keywordText.includes(keyword));
+  const runtime = metadata.runtime ?? 0;
+  const publicConfidence =
+    Math.min(1, metadata.voteCount / 1000) *
+    clamp((metadata.voteAverage - 5.8) / 3, -0.4, 0.6);
+
+  return {
+    pace:
+      (hasAnyKeyword(['survival', 'zombie', 'action', 'thriller', 'crime'])
+        ? 0.42
+        : 0) +
+      (metadata.popularity > 120 ? 0.12 : 0) -
+      (runtime >= 70 ? 0.18 : 0),
+    drive:
+      (hasAnyKeyword(['fantasy', 'sci-fi', 'mystery', 'supernatural', 'dystopia'])
+        ? 0.38
+        : 0) -
+      (hasAnyKeyword(['romance', 'family', 'friendship', 'melodrama']) ? 0.32 : 0),
+    focus:
+      (hasAnyKeyword(['detective', 'revenge', 'investigation', 'law', 'court'])
+        ? 0.34
+        : 0) -
+      (hasAnyKeyword(['romance', 'family', 'friendship', 'slice of life']) ? 0.3 : 0),
+    texture:
+      (hasAnyKeyword(['twist', 'mystery', 'experiment', 'supernatural', 'fantasy'])
+        ? 0.28
+        : 0) -
+      publicConfidence * 0.18,
+  };
+}
+
+function blendAxisSignals(
+  localSignals: AxisSignalMap,
+  tmdbSignals: AxisSignalMap
+): AxisSignalMap {
+  return AXIS_CONFIG.reduce((acc, { axis }) => {
+    acc[axis] = clamp(
+      localSignals[axis] * (1 - TMDB_SIGNAL_BLEND) +
+        tmdbSignals[axis] * TMDB_SIGNAL_BLEND,
+      -1,
+      1
+    );
+    return acc;
+  }, createEmptyAxisMap());
 }
 
 function getAxisProminenceWeights(signals: AxisSignalMap): AxisSignalMap {
@@ -157,7 +211,8 @@ function getRatingVariance(ratings: ContentRating[]) {
 }
 
 function getAxisScores(
-  ratedContents: Array<{ rating: ContentRating; content: StreamingContent }>
+  ratedContents: Array<{ rating: ContentRating; content: StreamingContent }>,
+  metadataByContentId: Map<string, TmdbContentMetadata>
 ) {
   if (ratedContents.length === 0) {
     return {
@@ -179,9 +234,12 @@ function getAxisScores(
   const evidence = createEmptyAxisMap();
 
   ratedContents.forEach((item) => {
-    const signals = getContentAxisSignals(item.content);
+    const localSignals = getContentAxisSignals(item.content);
+    const tmdbSignals = getTmdbAxisSignals(metadataByContentId.get(item.content.id));
+    const signals = blendAxisSignals(localSignals, tmdbSignals);
     const prominenceWeights = getAxisProminenceWeights(signals);
-    const contentWeight = getContentWeight(item.content);
+    const tmdbEvidenceBoost = metadataByContentId.has(item.content.id) ? 1.05 : 1;
+    const contentWeight = getContentWeight(item.content) * tmdbEvidenceBoost;
     const ratingWeight = getRatingWeight(item.rating.rating);
     const relativeWeight = getRelativeWeight(item.rating.rating, averageRating);
 
@@ -344,11 +402,70 @@ function getResultClusterCode(axisScores: AxisSignalMap): ResultClusterCode {
   );
 }
 
+function getRatedContentTitle(contentId: string) {
+  return STREAMING_CONTENTS.find((content) => content.id === contentId)?.title ?? contentId;
+}
+
+function buildAnalysisInsights(
+  axisResults: TasteAxisResult[],
+  axisScores: AxisSignalMap,
+  ratedContents: Array<{ rating: ContentRating; content: StreamingContent }>
+): TasteAnalysisInsight[] {
+  return axisResults.map((axis) => {
+    const selectedLabel =
+      axis.selectedCode === axis.leftCode ? axis.leftLabel : axis.rightLabel;
+    const highRatedEvidence = ratedContents
+      .filter((item) => item.rating.rating >= 4)
+      .map((item) => ({
+        title: item.content.title,
+        strength: Math.abs(getContentAxisSignals(item.content)[axis.axis]),
+      }))
+      .sort((left, right) => right.strength - left.strength)
+      .slice(0, 2)
+      .map((item) => item.title);
+    const lowRatedEvidence = ratedContents
+      .filter((item) => item.rating.rating <= 2)
+      .map((item) => getRatedContentTitle(item.rating.contentId))
+      .slice(0, 1);
+    const directionText =
+      axis.selectedCode === axis.leftCode
+        ? `${axis.leftLabel} 쪽`
+        : `${axis.rightLabel} 쪽`;
+    const confidenceText =
+      axis.confidence === 'high'
+        ? '뚜렷하게'
+        : axis.confidence === 'medium'
+          ? '조금 더'
+          : '약하게';
+
+    return {
+      axis: axis.axis,
+      title: `${axis.label}은 ${selectedLabel}으로 해석됐어요.`,
+      body: `높게 준 작품들의 신호가 ${directionText}에 ${confidenceText} 모여 있었어요.`,
+      evidence: [
+        highRatedEvidence.length > 0
+          ? `높은 별점: ${highRatedEvidence.join(', ')}`
+          : '높은 별점 작품의 축 신호가 아직 적어요.',
+        lowRatedEvidence.length > 0
+          ? `낮은 별점은 반대 취향 보정에 반영: ${lowRatedEvidence.join(', ')}`
+          : '낮은 별점 보정은 거의 없었어요.',
+        `축 점수: ${Math.round(Math.abs(axisScores[axis.axis]) * 100)}%`,
+      ],
+    };
+  });
+}
+
+interface AnalyzeTasteMbtiOptions {
+  analytics?: RecommendationAnalytics[];
+  tmdbMetadata?: TmdbContentMetadata[];
+}
+
 export function analyzeTasteMbti(
   ratings: ContentRating[],
   sessionId: string,
   id: string = crypto.randomUUID(),
-  skippedContentIds: string[] = []
+  skippedContentIds: string[] = [],
+  options: AnalyzeTasteMbtiOptions = {}
 ): TasteMbtiResult {
   const ratedContents = ratings
     .map((rating) => ({
@@ -360,8 +477,13 @@ export function analyzeTasteMbti(
         Boolean(item.content)
     );
 
-  const { scores, evidence, ratingVariance, sampleSize } =
-    getAxisScores(ratedContents);
+  const metadataByContentId = new Map(
+    (options.tmdbMetadata ?? []).map((item) => [item.contentId, item])
+  );
+  const { scores, evidence, ratingVariance, sampleSize } = getAxisScores(
+    ratedContents,
+    metadataByContentId
+  );
   const axisResults = AXIS_CONFIG.map((config) =>
     buildAxisResult(
       config,
@@ -375,6 +497,13 @@ export function analyzeTasteMbti(
 
   const code = getResultClusterCode(scores);
   const copy = RESULT_COPY[code] ?? FALLBACK_RESULT_COPY;
+  const recommendations = recommendContentsWithReasons(
+    ratings,
+    axisResults,
+    skippedContentIds,
+    options.analytics,
+    options.tmdbMetadata
+  );
 
   return {
     ...copy,
@@ -385,11 +514,9 @@ export function analyzeTasteMbti(
     topTraits: getTopTraits(scores, axisResults),
     ratings,
     skippedContentIds,
-    recommendedContentIds: recommendContents(
-      ratings,
-      axisResults,
-      skippedContentIds
-    ),
+    recommendedContentIds: recommendations.contentIds,
+    analysisInsights: buildAnalysisInsights(axisResults, scores, ratedContents),
+    recommendationReasons: recommendations.reasons,
     createdAt: new Date().toISOString(),
   };
 }

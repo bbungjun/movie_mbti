@@ -34,6 +34,8 @@ export interface StreamingContent {
   id: string;
   title: string;
   type: ContentType;
+  tmdbId?: number;
+  tmdbMediaType?: 'movie' | 'tv';
   genres: string[];
   posterPath: string | null;
   year: string;
@@ -61,6 +63,41 @@ export interface TasteAxisResult {
   rightScore: number;
 }
 
+export interface TasteAnalysisInsight {
+  axis: TasteAxisResult['axis'];
+  title: string;
+  body: string;
+  evidence: string[];
+}
+
+export interface TmdbContentMetadata {
+  contentId: string;
+  tmdbId: number;
+  mediaType: 'movie' | 'tv';
+  voteAverage: number;
+  voteCount: number;
+  popularity: number;
+  runtime: number | null;
+  keywords: string[];
+  cast: string[];
+  directors: string[];
+  creators: string[];
+}
+
+export interface RecommendationReason {
+  contentId: string;
+  score: number;
+  components: {
+    personalProfile: number;
+    genre: number;
+    traitVector: number;
+    tmdbMetadata: number;
+    sameTypeAnalytics: number;
+    dislikePenalty: number;
+    diversityPenalty: number;
+  };
+}
+
 export interface TasteResultCopy {
   code: string;
   title: string;
@@ -78,6 +115,8 @@ export interface TasteProfileResult extends TasteResultCopy {
   ratings: ContentRating[];
   skippedContentIds: string[];
   recommendedContentIds: string[];
+  analysisInsights?: TasteAnalysisInsight[];
+  recommendationReasons?: RecommendationReason[];
   createdAt: string;
 }
 

@@ -46,14 +46,14 @@ export function RatingControls({
       </div>
 
       {/* Star rating buttons - Larger touch targets */}
-      <div className="flex items-center gap-1 md:gap-2" aria-label={`${contentTitle} 별점`}>
-        <div className="flex flex-1 gap-1 md:gap-1.5">
+      <div className="flex flex-col gap-1 md:flex-row md:items-center md:gap-2" aria-label={`${contentTitle} 별점`}>
+        <div className="grid w-full grid-cols-5 gap-1 md:flex md:flex-1 md:gap-1.5">
           {[1, 2, 3, 4, 5].map((value) => (
             <button
               key={value}
               type="button"
               onClick={() => onRate(value)}
-              className={`star-btn relative flex h-10 flex-1 items-center justify-center rounded-lg border text-sm font-black transition-all md:h-14 md:rounded-xl md:text-lg ${
+              className={`star-btn relative flex h-10 items-center justify-center rounded-lg border text-sm font-black transition-all md:h-14 md:flex-1 md:rounded-xl md:text-lg ${
                 rating >= value
                   ? 'border-netflix-red bg-netflix-red text-white shadow-lg shadow-netflix-red/30'
                   : 'border-white/10 bg-white/5 text-neutral-500 active:border-netflix-red/50 active:bg-netflix-red/10 active:text-netflix-red md:hover:border-netflix-red/50 md:hover:bg-netflix-red/10 md:hover:text-netflix-red'
@@ -80,7 +80,7 @@ export function RatingControls({
           type="button"
           onClick={onSkip}
           aria-label={`${contentTitle} 안봤어요`}
-          className={`flex h-10 shrink-0 items-center justify-center gap-1 rounded-lg border px-2 text-xs font-bold transition-all md:h-14 md:gap-2 md:rounded-xl md:px-4 md:text-sm ${
+          className={`flex h-10 w-full items-center justify-center gap-1 rounded-lg border px-2 text-xs font-bold transition-all md:h-14 md:w-auto md:shrink-0 md:gap-2 md:rounded-xl md:px-4 md:text-sm ${
             isSkipped
               ? 'border-neutral-600 bg-neutral-700 text-white'
               : 'border-white/10 bg-white/5 text-neutral-400 active:border-neutral-500 active:bg-neutral-800 active:text-white md:hover:border-neutral-500 md:hover:bg-neutral-800 md:hover:text-white'
@@ -99,7 +99,7 @@ export function RatingControls({
               d="M13 5l7 7-7 7M5 5l7 7-7 7"
             />
           </svg>
-          <span className="hidden min-[400px]:inline">안봤어요</span>
+          <span>안봤어요</span>
         </button>
       </div>
 
