@@ -60,7 +60,7 @@ export function TasteContentSelection({
         </div>
       </div>
 
-      <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6">
+      <div className="mt-5 grid grid-cols-4 gap-2 sm:grid-cols-5 md:grid-cols-6">
         {orderedContents.map((content) => {
           const selected = selectedIds.has(content.id);
 
@@ -70,7 +70,7 @@ export function TasteContentSelection({
               type="button"
               onClick={() => onToggle(content.id)}
               aria-pressed={selected}
-              className={`group overflow-hidden rounded-lg border text-left transition ${
+              className={`group overflow-hidden rounded-md border text-left transition md:rounded-lg ${
                 selected
                   ? 'border-netflix-red bg-netflix-red/15 shadow-card ring-1 ring-netflix-red/50'
                   : 'border-white/10 bg-white/[0.04] hover:border-white/30'
@@ -94,16 +94,16 @@ export function TasteContentSelection({
                   <div className="absolute inset-0 bg-netflix-red/10" />
                 ) : null}
                 {selected ? (
-                  <span className="absolute right-2 top-2 rounded-full bg-netflix-red px-2 py-1 text-[10px] font-black shadow-lg">
+                  <span className="absolute right-1 top-1 rounded-full bg-netflix-red px-1.5 py-0.5 text-[9px] font-black shadow-lg md:right-2 md:top-2 md:px-2 md:py-1 md:text-[10px]">
                     선택됨
                   </span>
                 ) : null}
               </div>
-              <div className="p-2">
-                <p className="truncate text-xs font-bold md:text-sm">
+              <div className="p-1.5 md:p-2">
+                <p className="truncate text-[10px] font-bold leading-tight md:text-sm">
                   {content.title}
                 </p>
-                <p className="mt-0.5 truncate text-[10px] text-neutral-500">
+                <p className="mt-0.5 hidden truncate text-[10px] text-neutral-500 sm:block">
                   {content.year} - {content.genres.slice(0, 2).join(', ')}
                 </p>
               </div>

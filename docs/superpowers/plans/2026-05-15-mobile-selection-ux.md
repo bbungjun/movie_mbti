@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Improve the watched-content selection screen for Galaxy S25-class mobile users by making selection simple, readable, and thumb-friendly without adding search or genre filters in this iteration.
+**Goal:** Improve the watched-content selection screen for Galaxy S25-class mobile users by making selection fast, poster-driven, and thumb-friendly without adding search or genre filters in this iteration.
 
 **Architecture:** Keep the existing watched-content selection flow. Refine the mobile layout, sticky guidance, CTA behavior, selected-card states, and default content ordering. Defer search and genre filters until the catalog is large enough or beta feedback shows users cannot find watched titles.
 
@@ -19,7 +19,7 @@ Reasoning:
 - The current task is not content discovery. It is quick recall: users need to identify titles they have watched.
 - Search can make the experience feel like data entry instead of a lightweight taste test.
 - Genre filters add another decision layer before users have even started selecting.
-- With the current catalog size, strong default ordering and a readable mobile grid are more valuable than extra controls.
+- With the current catalog size, strong default ordering and a compact poster picker are more valuable than extra controls.
 
 Search or filters should be reconsidered only when:
 
@@ -47,30 +47,32 @@ Search or filters should be reconsidered only when:
 
 ### Requirements
 
-- Use a 2-column poster grid on mobile.
-- Keep 3+ columns only for larger breakpoints.
-- Cards must leave enough room for title, year, and short genre text.
-- Avoid cramped 3-column mobile layout.
+- Use a 4-column poster grid on Galaxy S25-class mobile screens.
+- Move to 5+ columns only for larger breakpoints.
+- Treat cards as poster pickers, not detailed content cards.
+- Keep only a tiny one-line title on mobile.
+- Hide year/genre metadata on the smallest mobile layout.
 
 ### Implementation Notes
 
 Change the grid classes from:
 
 ```tsx
-grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6
+grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6
 ```
 
 to:
 
 ```tsx
-grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6
+grid grid-cols-4 gap-2 sm:grid-cols-5 md:grid-cols-6
 ```
 
 ### Verification
 
-- On a Galaxy S25-sized viewport, cards should appear in 2 columns.
-- Titles should be easier to scan than in a 3-column layout.
-- Touch targets should feel comfortable.
+- On a Galaxy S25-sized viewport, cards should appear in 4 columns.
+- The first screen should expose more recognizable posters before the user scrolls.
+- Title text should not dominate the card.
+- Touch targets should still feel comfortable enough for quick selection.
 
 ---
 
@@ -244,7 +246,7 @@ http://127.0.0.1:3000
 
 Verify on a Galaxy S25-sized viewport:
 
-- Selection screen uses 2 columns.
+- Selection screen uses 4 columns.
 - Guidance explains watched-title selection and rating.
 - Copy says more selections improve accuracy.
 - CTA is visible and thumb-friendly.
