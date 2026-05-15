@@ -3,7 +3,9 @@
 import { useEffect } from 'react';
 import { getTMDBImageUrl } from '@/lib/utils';
 import { useTasteTest } from '../context/TasteTestContext';
+import { STREAMING_CONTENTS } from '../data/streamingContents';
 import { TasteAnalyzingShuffle } from './TasteAnalyzingShuffle';
+import { TasteContentSelection } from './TasteContentSelection';
 import { TasteContentCard } from './TasteContentCard';
 import { TasteProgress } from './TasteProgress';
 import { TasteTestFooter } from './TasteTestFooter';
@@ -36,6 +38,34 @@ export function TasteTestFlow() {
           chip: content.genres[0] ?? 'NETFLIX',
           title: content.title,
         }))}
+      />
+    );
+  }
+
+  if (test.phase === 'selecting') {
+    return (
+      <TasteContentSelection
+        contents={STREAMING_CONTENTS}
+        selectedContentIds={test.selectedContentIds}
+        selectedCount={test.selectionStatus.selectedCount}
+        remainingCount={test.selectionStatus.remainingCount}
+        canContinue={test.selectionStatus.canContinue}
+        onToggle={test.toggleWatchedContent}
+        onContinue={test.startRatingSelectedContents}
+      />
+    );
+  }
+
+  if (!test.currentContent) {
+    return (
+      <TasteContentSelection
+        contents={STREAMING_CONTENTS}
+        selectedContentIds={test.selectedContentIds}
+        selectedCount={test.selectionStatus.selectedCount}
+        remainingCount={test.selectionStatus.remainingCount}
+        canContinue={test.selectionStatus.canContinue}
+        onToggle={test.toggleWatchedContent}
+        onContinue={test.startRatingSelectedContents}
       />
     );
   }
