@@ -10,6 +10,7 @@ interface TasteContentCardProps {
   isSkipped: boolean;
   onRate: (rating: number) => void;
   onSkip: () => void;
+  onRemoveFromSelection?: () => void;
 }
 
 export function TasteContentCard({
@@ -18,6 +19,7 @@ export function TasteContentCard({
   isSkipped,
   onRate,
   onSkip,
+  onRemoveFromSelection,
 }: TasteContentCardProps) {
   const posterUrl = getTMDBImageUrl(content.posterPath, 'w342');
   const posterSrcSet = getTMDBPosterSrcSet(content.posterPath);
@@ -157,6 +159,16 @@ export function TasteContentCard({
             onRate={onRate}
             onSkip={onSkip}
           />
+
+          {onRemoveFromSelection ? (
+            <button
+              type="button"
+              onClick={onRemoveFromSelection}
+              className="w-full rounded-lg px-3 py-2 text-center text-xs font-semibold text-neutral-500 underline-offset-4 transition-colors active:bg-white/5 hover:text-white hover:underline"
+            >
+              I did not watch this after all
+            </button>
+          ) : null}
         </div>
       </div>
     </article>

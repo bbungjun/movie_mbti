@@ -59,15 +59,6 @@ export function TasteResultHero({
             {result.title}
           </h1>
 
-          <h2
-            className={`font-black text-white ${
-              compact
-                ? 'mt-1 text-lg md:text-xl'
-                : 'mt-1 text-xl md:mt-2 md:text-2xl lg:text-3xl'
-            }`}
-          >
-            6타입 결과
-          </h2>
         </div>
       </div>
 

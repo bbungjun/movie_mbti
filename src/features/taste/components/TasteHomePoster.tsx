@@ -43,44 +43,44 @@ export function TasteHomePoster({
             <span />
             <span />
           </span>
-          OTT 취향 분석
+          개인 취향 분석
         </div>
 
         <div className="home-tags">
-          <span className="home-tag home-tag--red">Netflix 시리즈</span>
-          <span className="home-tag">20개 작품</span>
-          <span className="home-tag">약 3분</span>
+          <span className="home-tag home-tag--red">본 작품 고르기</span>
+          <span className="home-tag">별점 매기기</span>
+          <span className="home-tag">취향 지도 받기</span>
         </div>
 
         <h1 className="home-title">
-          당신의
-          <em>콘텐츠 DNA</em>
+          나의
+          <em>콘텐츠 취향 지도</em>
         </h1>
 
         <p className="home-lede">
-          좋아하는 작품에 별점을 남기면 나만의 OTT 성향과 추천 콘텐츠를
-          바로 확인할 수 있어요.
+          실제로 본 영화와 시리즈를 고르고 별점을 남기면, 내 감상 취향이
+          어떤 요소로 이루어져 있는지 깊게 분석해드려요.
         </p>
 
-        <div className="home-stats" aria-label="테스트 요약">
+        <div className="home-stats" aria-label="Test summary">
           <span>
-            <b>20</b> 작품
+            <b>1</b> 고르기
           </span>
           <span className="home-stats-dot" />
           <span>
-            <b>12+</b> 평가
+            <b>2</b> 평가
           </span>
           <span className="home-stats-dot" />
-          <span>즉시 결과</span>
+          <span>취향 분석</span>
         </div>
 
-        <button 
+        <button
           onClick={onStart}
           className="mm-cta mm-cta--glow w-full sm:w-auto"
         >
-          테스트 시작하기 <span className="mm-cta-arrow">›</span>
+          본 작품 고르기 시작 <span className="mm-cta-arrow">-&gt;</span>
         </button>
-        <div className="mm-note">무료 · 로그인 없이 바로 시작</div>
+        <div className="mm-note">무료 / 로그인 없이 / 내 평점 기반</div>
       </main>
     </section>
   );
