@@ -2,55 +2,40 @@
 
 import { useCallback, useMemo, useState } from 'react';
 import { STREAMING_CONTENTS } from '../data/streamingContents';
-import { selectTestContents } from '../lib/selectTestContents';
-import { InProgressTasteTest } from '../storage/localTasteResultStorage';
+import {
+  MIN_WATCHED_SELECTION_COUNT,
+  getWatchedSelectionStatus,
+  normalizeSelectedContentIds,
+  orderSelectedContents,
+} from '../lib/tasteTestSelection';
+import {
+  InProgressTasteTest,
+  TasteTestPhase,
+} from '../storage/localTasteResultStorage';
 import { StreamingContent } from '../types';
 
-function createSelectedTestContents() {
-  return selectTestContents(STREAMING_CONTENTS, 10);
+function getSavedSelectedContentIds(saved: InProgressTasteTest | null) {
+  return normalizeSelectedContentIds(
+    STREAMING_CONTENTS,
+    saved?.selectedContentIds ?? saved?.testContentIds ?? []
+  );
 }
 
 function getSavedTestContents(saved: InProgressTasteTest | null) {
-  if (!saved) {
-    return createSelectedTestContents();
-  }
-
-  const orderedContents = saved.testContentIds
-    .map((id) => STREAMING_CONTENTS.find((content) => content.id === id))
-    .filter((content): content is StreamingContent => Boolean(content));
-
-  return orderedContents.length > 0
-    ? orderedContents
-    : createSelectedTestContents();
+  const selectedContentIds = getSavedSelectedContentIds(saved);
+  return orderSelectedContents(STREAMING_CONTENTS, selectedContentIds);
 }
 
-function findReplacementContent(
-  currentContent: StreamingContent,
-  testContents: StreamingContent[],
-  skippedIds: Set<string>,
-  ratings: Record<string, number>
-) {
-  const unavailableIds = new Set([
-    ...testContents.map((content) => content.id),
-    ...Array.from(skippedIds),
-    ...Object.keys(ratings),
-  ]);
-
-  unavailableIds.add(currentContent.id);
-
-  const candidates = STREAMING_CONTENTS.filter(
-    (content) => !unavailableIds.has(content.id)
-  );
-
-  if (candidates.length === 0) {
-    return null;
-  }
-
-  return candidates[Math.floor(Math.random() * candidates.length)];
+function getSavedPhase(saved: InProgressTasteTest | null): TasteTestPhase {
+  if (!saved) return 'selecting';
+  if (saved.phase) return saved.phase;
+  return saved.isTestStarted ? 'rating' : 'selecting';
 }
 
 export function useTasteTestSession() {
   const [testContents, setTestContents] = useState<StreamingContent[]>([]);
+  const [selectedContentIds, setSelectedContentIds] = useState<string[]>([]);
+  const [phase, setPhase] = useState<TasteTestPhase>('selecting');
   const [currentIndex, setCurrentIndex] = useState(0);
   const [ratings, setRatings] = useState<Record<string, number>>({});
   const [skippedIds, setSkippedIds] = useState<Set<string>>(new Set());
@@ -58,15 +43,22 @@ export function useTasteTestSession() {
   const [isLoaded, setIsLoaded] = useState(false);
 
   const hydrateFromSaved = useCallback((saved: InProgressTasteTest | null) => {
+    const savedSelectedContentIds = getSavedSelectedContentIds(saved);
+    const savedTestContents = getSavedTestContents(saved);
+
     if (saved) {
+      const selectedIdSet = new Set(savedSelectedContentIds);
+
       setRatings(
         saved.ratings.reduce<Record<string, number>>((acc, rating) => {
-          acc[rating.contentId] = rating.rating;
+          if (selectedIdSet.has(rating.contentId)) {
+            acc[rating.contentId] = rating.rating;
+          }
           return acc;
         }, {})
       );
       setSkippedIds(new Set(saved.skippedContentIds));
-      setCurrentIndex(saved.currentIndex);
+      setCurrentIndex(Math.min(saved.currentIndex, Math.max(0, savedTestContents.length - 1)));
       setIsTestStarted(saved.isTestStarted);
     } else {
       setRatings({});
@@ -75,7 +67,9 @@ export function useTasteTestSession() {
       setIsTestStarted(false);
     }
 
-    setTestContents(getSavedTestContents(saved));
+    setSelectedContentIds(savedSelectedContentIds);
+    setTestContents(savedTestContents);
+    setPhase(getSavedPhase(saved));
     setIsLoaded(true);
   }, []);
 
@@ -88,6 +82,7 @@ export function useTasteTestSession() {
   const canSubmit = ratedCount > 0;
   const isLast =
     testContents.length > 0 && currentIndex === testContents.length - 1;
+  const selectionStatus = getWatchedSelectionStatus(selectedContentIds);
 
   const serializedRatings = useMemo(
     () =>
@@ -100,7 +95,39 @@ export function useTasteTestSession() {
 
   const startTest = useCallback(() => {
     setIsTestStarted(true);
+    setPhase('selecting');
   }, []);
+
+  const toggleWatchedContent = useCallback((contentId: string) => {
+    setSelectedContentIds((current) =>
+      current.includes(contentId)
+        ? current.filter((id) => id !== contentId)
+        : [...current, contentId]
+    );
+  }, []);
+
+  const startRatingSelectedContents = useCallback(() => {
+    const selectedContents = orderSelectedContents(
+      STREAMING_CONTENTS,
+      selectedContentIds
+    );
+
+    if (selectedContents.length < MIN_WATCHED_SELECTION_COUNT) {
+      return;
+    }
+
+    setTestContents(selectedContents);
+    setCurrentIndex(0);
+    setPhase('rating');
+    setRatings((current) =>
+      Object.fromEntries(
+        Object.entries(current).filter(([contentId]) =>
+          selectedContentIds.includes(contentId)
+        )
+      )
+    );
+    setSkippedIds(new Set());
+  }, [selectedContentIds]);
 
   const rateCurrentContent = useCallback((rating: number) => {
     setRatings((current) => {
@@ -108,7 +135,15 @@ export function useTasteTestSession() {
         return current;
       }
 
-      return { ...current, [currentContent.id]: rating };
+      const next = { ...current };
+
+      if (rating <= 0) {
+        delete next[currentContent.id];
+        return next;
+      }
+
+      next[currentContent.id] = rating;
+      return next;
     });
 
     setSkippedIds((current) => {
@@ -122,47 +157,46 @@ export function useTasteTestSession() {
     });
   }, [currentContent]);
 
-  const skipCurrentContent = useCallback(() => {
+  const removeCurrentContentFromSelection = useCallback(() => {
     if (!currentContent) {
       return;
     }
 
+    const removedContentId = currentContent.id;
+
     setRatings((current) => {
       const next = { ...current };
-      delete next[currentContent.id];
+      delete next[removedContentId];
       return next;
     });
-
     setSkippedIds((current) => {
       const next = new Set(current);
-      next.add(currentContent.id);
+      next.add(removedContentId);
       return next;
     });
-
-    const replacementContent = findReplacementContent(
-      currentContent,
-      testContents,
-      skippedIds,
-      ratings
+    setSelectedContentIds((current) =>
+      current.filter((contentId) => contentId !== removedContentId)
     );
-
-    if (replacementContent) {
-      setTestContents((current) =>
-        current.map((content, index) =>
-          index === currentIndex ? replacementContent : content
-        )
+    setTestContents((current) => {
+      const nextContents = current.filter(
+        (content) => content.id !== removedContentId
       );
-      return;
-    }
 
-    return;
-  }, [
-    currentContent,
-    currentIndex,
-    ratings,
-    skippedIds,
-    testContents,
-  ]);
+      setCurrentIndex((index) =>
+        Math.min(index, Math.max(0, nextContents.length - 1))
+      );
+
+      if (nextContents.length === 0) {
+        setPhase('selecting');
+      }
+
+      return nextContents;
+    });
+  }, [currentContent]);
+
+  const skipCurrentContent = useCallback(() => {
+    removeCurrentContentFromSelection();
+  }, [removeCurrentContentFromSelection]);
 
   const goPrevious = useCallback(() => {
     setCurrentIndex((index) => Math.max(0, index - 1));
@@ -174,6 +208,8 @@ export function useTasteTestSession() {
 
   return {
     testContents,
+    selectedContentIds,
+    phase,
     currentContent,
     currentIndex,
     currentRating,
@@ -187,9 +223,13 @@ export function useTasteTestSession() {
     canSubmit,
     isTestStarted,
     isLoaded,
+    selectionStatus,
     serializedRatings,
     startTest,
+    toggleWatchedContent,
+    startRatingSelectedContents,
     rateCurrentContent,
+    removeCurrentContentFromSelection,
     skipCurrentContent,
     goPrevious,
     goNext,

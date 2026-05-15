@@ -2,8 +2,10 @@ import { ContentRating, TasteMbtiResult } from '../types';
 
 const STORAGE_KEYS = {
   RESULTS: 'tasteProfileResultsV2',
-  IN_PROGRESS: 'tasteTestInProgressV3',
+  IN_PROGRESS: 'tasteTestInProgressV4',
 } as const;
+
+export type TasteTestPhase = 'selecting' | 'rating';
 
 export interface InProgressTasteTest {
   ratings: ContentRating[];
@@ -11,6 +13,8 @@ export interface InProgressTasteTest {
   isTestStarted: boolean;
   currentIndex: number;
   testContentIds: string[];
+  selectedContentIds?: string[];
+  phase?: TasteTestPhase;
 }
 
 /**
