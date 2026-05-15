@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { getTMDBImageUrl, getTMDBPosterSrcSet } from '@/lib/utils';
 import { TasteAnalyticsContentEntry } from '../../hooks/useTasteAnalytics';
+import { getTasteResultConfidence } from '../../lib/tasteTestSelection';
 import { StreamingContent, TasteMbtiResult } from '../../types';
 import { getTopTraitLabel } from './tasteResultLabels';
 
@@ -32,6 +33,11 @@ export function TasteResultContentSection({
   recommendedContents,
   result,
 }: TasteResultContentSectionProps) {
+  const resultConfidence = getTasteResultConfidence(
+    result.ratings,
+    ratedContents.map((item) => item.content)
+  );
+
   return (
     <>
       <section
@@ -50,6 +56,30 @@ export function TasteResultContentSection({
             }
           >
             <div className={compact ? 'space-y-2' : 'space-y-4 md:space-y-6'}>
+              <div
+                className={`rounded-xl border border-white/10 bg-white/[0.04] ${
+                  compact ? 'p-3' : 'p-4 md:p-5'
+                }`}
+              >
+                <p className="text-xs font-bold uppercase text-netflix-red">
+                  Analysis confidence
+                </p>
+                <h3
+                  className={`mt-1 font-black text-white ${
+                    compact ? 'text-sm' : 'text-lg'
+                  }`}
+                >
+                  {resultConfidence.label}
+                </h3>
+                <p
+                  className={`mt-1 leading-relaxed text-neutral-400 ${
+                    compact ? 'text-[11px]' : 'text-sm'
+                  }`}
+                >
+                  {resultConfidence.body}
+                </p>
+              </div>
+
               <div
                 className={`rounded-xl border border-white/10 bg-neutral-900/50 ${
                   compact ? 'p-3' : 'p-4 md:rounded-2xl md:p-6'
