@@ -106,6 +106,7 @@ export function TasteTestFlow() {
           isSkipped={test.isSkipped}
           onRate={test.rateCurrentContent}
           onSkip={test.skipCurrentContent}
+          onRemoveFromSelection={test.removeCurrentContentFromSelection}
         />
 
         <TasteTestFooter
