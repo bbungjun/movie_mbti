@@ -5,6 +5,7 @@ import {
   getWatchedSelectionStatus,
   normalizeSelectedContentIds,
   orderSelectedContents,
+  orderSelectionCatalogContents,
 } from './tasteTestSelection';
 import { StreamingContent } from '../types';
 
@@ -46,6 +47,22 @@ describe('tasteTestSelection', () => {
         'kingdom',
       ])
     ).toEqual(['signal', 'kingdom']);
+  });
+
+  it('moves recognizable featured titles to the front of the selection catalog', () => {
+    const catalog = [
+      { id: 'unknown-a' },
+      { id: 'signal' },
+      { id: 'unknown-b' },
+      { id: 'squid-game' },
+    ] as StreamingContent[];
+
+    expect(orderSelectionCatalogContents(catalog).map((item) => item.id)).toEqual([
+      'squid-game',
+      'signal',
+      'unknown-a',
+      'unknown-b',
+    ]);
   });
 
   it('labels confidence from rating count and genre diversity', () => {

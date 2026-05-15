@@ -1,6 +1,7 @@
 'use client';
 
 import { getTMDBImageUrl, getTMDBPosterSrcSet } from '@/lib/utils';
+import { orderSelectionCatalogContents } from '../lib/tasteTestSelection';
 import { StreamingContent } from '../types';
 
 interface TasteContentSelectionProps {
@@ -17,49 +18,50 @@ export function TasteContentSelection({
   contents,
   selectedContentIds,
   selectedCount,
-  remainingCount,
   canContinue,
   onToggle,
   onContinue,
 }: TasteContentSelectionProps) {
   const selectedIds = new Set(selectedContentIds);
+  const orderedContents = orderSelectionCatalogContents(contents);
+  const ctaLabel = canContinue
+    ? '선택한 작품 별점 매기기'
+    : '3개 이상 선택 필요';
 
   return (
-    <section className="mx-auto flex min-h-screen w-full max-w-6xl flex-col bg-netflix-black px-4 py-6 text-white md:py-10">
+    <section className="mx-auto flex min-h-screen w-full max-w-6xl flex-col bg-netflix-black px-4 pb-24 pt-5 text-white md:py-10">
       <header className="shrink-0">
-        <p className="text-xs font-bold uppercase text-netflix-red">Step 1</p>
+        <p className="text-xs font-bold uppercase text-netflix-red">STEP 1</p>
         <h2 className="mt-2 text-2xl font-black md:text-4xl">
-          Pick what you have watched
+          시청한 작품을 선택해주세요
         </h2>
         <p className="mt-3 max-w-2xl text-sm leading-6 text-neutral-400 md:text-base">
-          Choose the titles you actually remember watching. Your taste analysis
-          will be based only on these ratings.
+          시청한 작품을 선택하면, 이어서 별점을 매겨 취향을 분석합니다.
+          많이 선택할수록 결과가 더 정확해져요.
         </p>
       </header>
 
       <div className="sticky top-0 z-20 -mx-4 mt-5 border-y border-white/10 bg-netflix-black/95 px-4 py-3 backdrop-blur md:static md:mx-0 md:rounded-xl md:border md:bg-white/[0.04]">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="text-sm font-bold">{selectedCount} selected</p>
+            <p className="text-sm font-bold">선택한 작품 {selectedCount}개</p>
             <p className="text-xs text-neutral-500">
-              {canContinue
-                ? 'Ready to rate your watched titles.'
-                : `Select ${remainingCount} more to continue.`}
+              최소 3개 이상 선택하면 별점을 매길 수 있어요.
             </p>
           </div>
           <button
             type="button"
             onClick={onContinue}
             disabled={!canContinue}
-            className="btn-netflix h-11 rounded-lg px-5 text-sm disabled:bg-neutral-800 disabled:text-neutral-500 disabled:shadow-none"
+            className="btn-netflix hidden h-11 rounded-lg px-5 text-sm disabled:bg-neutral-800 disabled:text-neutral-500 disabled:shadow-none sm:inline-flex sm:items-center sm:justify-center sm:font-bold sm:transition"
           >
-            Rate selected titles
+            {ctaLabel}
           </button>
         </div>
       </div>
 
-      <div className="mt-5 grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6">
-        {contents.map((content) => {
+      <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6">
+        {orderedContents.map((content) => {
           const selected = selectedIds.has(content.id);
 
           return (
@@ -70,7 +72,7 @@ export function TasteContentSelection({
               aria-pressed={selected}
               className={`group overflow-hidden rounded-lg border text-left transition ${
                 selected
-                  ? 'border-netflix-red bg-netflix-red/10 shadow-card'
+                  ? 'border-netflix-red bg-netflix-red/15 shadow-card ring-1 ring-netflix-red/50'
                   : 'border-white/10 bg-white/[0.04] hover:border-white/30'
               }`}
             >
@@ -89,8 +91,11 @@ export function TasteContentSelection({
                   decoding="async"
                 />
                 {selected ? (
-                  <span className="absolute right-2 top-2 rounded-full bg-netflix-red px-2 py-1 text-[10px] font-black">
-                    Seen
+                  <div className="absolute inset-0 bg-netflix-red/10" />
+                ) : null}
+                {selected ? (
+                  <span className="absolute right-2 top-2 rounded-full bg-netflix-red px-2 py-1 text-[10px] font-black shadow-lg">
+                    선택됨
                   </span>
                 ) : null}
               </div>
@@ -105,6 +110,25 @@ export function TasteContentSelection({
             </button>
           );
         })}
+      </div>
+
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-netflix-black/95 px-4 py-3 text-white shadow-2xl backdrop-blur md:hidden">
+        <div className="mx-auto flex max-w-6xl items-center gap-3">
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-bold">선택한 작품 {selectedCount}개</p>
+            <p className="truncate text-xs text-neutral-500">
+              많이 선택할수록 결과가 더 정확해져요.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onContinue}
+            disabled={!canContinue}
+            className="btn-netflix h-12 shrink-0 rounded-lg px-4 text-sm disabled:bg-neutral-800 disabled:text-neutral-500 disabled:shadow-none"
+          >
+            {ctaLabel}
+          </button>
+        </div>
       </div>
     </section>
   );

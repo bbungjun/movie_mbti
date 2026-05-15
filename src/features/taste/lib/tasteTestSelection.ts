@@ -3,6 +3,16 @@ import { ContentRating, StreamingContent } from '../types';
 export const MIN_WATCHED_SELECTION_COUNT = 3;
 export const STABLE_ANALYSIS_RATING_COUNT = 7;
 export const MODERATE_ANALYSIS_RATING_COUNT = 4;
+const FEATURED_SELECTION_IDS = [
+  'squid-game',
+  'the-glory',
+  'kingdom',
+  'reply-1988',
+  'signal',
+  'extraordinary-attorney-woo',
+  'queen-of-tears',
+  'dp',
+];
 
 export type TasteResultConfidenceLevel = 'light' | 'moderate' | 'stable';
 
@@ -28,6 +38,26 @@ export function orderSelectedContents(
 ) {
   const selectedIds = new Set(selectedContentIds);
   return contents.filter((content) => selectedIds.has(content.id));
+}
+
+export function orderSelectionCatalogContents(contents: StreamingContent[]) {
+  const featuredRank = new Map(
+    FEATURED_SELECTION_IDS.map((contentId, index) => [contentId, index])
+  );
+
+  return [...contents].sort((left, right) => {
+    const leftRank = featuredRank.get(left.id);
+    const rightRank = featuredRank.get(right.id);
+
+    if (leftRank !== undefined && rightRank !== undefined) {
+      return leftRank - rightRank;
+    }
+
+    if (leftRank !== undefined) return -1;
+    if (rightRank !== undefined) return 1;
+
+    return contents.indexOf(left) - contents.indexOf(right);
+  });
 }
 
 export function normalizeSelectedContentIds(
