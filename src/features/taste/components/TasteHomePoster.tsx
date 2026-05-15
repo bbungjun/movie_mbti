@@ -43,44 +43,44 @@ export function TasteHomePoster({
             <span />
             <span />
           </span>
-          OTT 취향 분석
+          Personal taste analysis
         </div>
 
         <div className="home-tags">
-          <span className="home-tag home-tag--red">Netflix 시리즈</span>
-          <span className="home-tag">20개 작품</span>
-          <span className="home-tag">약 3분</span>
+          <span className="home-tag home-tag--red">Pick watched titles</span>
+          <span className="home-tag">Rate them</span>
+          <span className="home-tag">Get your taste map</span>
         </div>
 
         <h1 className="home-title">
-          당신의
-          <em>콘텐츠 DNA</em>
+          Map your
+          <em>content taste</em>
         </h1>
 
         <p className="home-lede">
-          좋아하는 작품에 별점을 남기면 나만의 OTT 성향과 추천 콘텐츠를
-          바로 확인할 수 있어요.
+          Choose shows and movies you have actually watched, rate them, and get
+          a deeper analysis of what your viewing taste is built from.
         </p>
 
-        <div className="home-stats" aria-label="테스트 요약">
+        <div className="home-stats" aria-label="Test summary">
           <span>
-            <b>20</b> 작품
+            <b>1</b> choose
           </span>
           <span className="home-stats-dot" />
           <span>
-            <b>12+</b> 평가
+            <b>2</b> rate
           </span>
           <span className="home-stats-dot" />
-          <span>즉시 결과</span>
+          <span>taste map</span>
         </div>
 
-        <button 
+        <button
           onClick={onStart}
           className="mm-cta mm-cta--glow w-full sm:w-auto"
         >
-          테스트 시작하기 <span className="mm-cta-arrow">›</span>
+          Start with watched titles <span className="mm-cta-arrow">-&gt;</span>
         </button>
-        <div className="mm-note">무료 · 로그인 없이 바로 시작</div>
+        <div className="mm-note">Free / no login / based on your ratings</div>
       </main>
     </section>
   );
