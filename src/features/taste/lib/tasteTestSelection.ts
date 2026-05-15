@@ -92,22 +92,22 @@ export function getTasteResultConfidence(
   if (ratings.length >= STABLE_ANALYSIS_RATING_COUNT && hasUsefulVariety) {
     return {
       level: 'stable',
-      label: 'Stable analysis',
-      body: 'Your ratings show this taste pattern consistently.',
+      label: '안정적인 분석',
+      body: '평가한 작품들에서 취향 패턴이 비교적 안정적으로 나타났어요.',
     };
   }
 
   if (ratings.length >= MODERATE_ANALYSIS_RATING_COUNT) {
     return {
       level: 'moderate',
-      label: 'Moderate analysis',
-      body: 'Your watched-title ratings give enough signal for a useful taste map.',
+      label: '보통 신뢰도',
+      body: '시청한 작품 평점에서 취향을 해석할 만한 신호가 보이고 있어요.',
     };
   }
 
   return {
     level: 'light',
-    label: 'Light estimate',
-    body: 'Based on your current ratings, these taste signals are starting to appear.',
+    label: '가벼운 추정',
+    body: '현재 평가한 작품 기준으로는 취향 신호가 조금씩 보이는 단계예요.',
   };
 }

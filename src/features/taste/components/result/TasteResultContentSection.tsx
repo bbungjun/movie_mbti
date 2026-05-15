@@ -62,7 +62,7 @@ export function TasteResultContentSection({
                 }`}
               >
                 <p className="text-xs font-bold uppercase text-netflix-red">
-                  Analysis confidence
+                  분석 신뢰도
                 </p>
                 <h3
                   className={`mt-1 font-black text-white ${

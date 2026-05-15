@@ -68,7 +68,7 @@ describe('tasteTestSelection', () => {
   it('labels confidence from rating count and genre diversity', () => {
     expect(getTasteResultConfidence([], contents)).toMatchObject({
       level: 'light',
-      label: 'Light estimate',
+      label: '가벼운 추정',
     });
     expect(
       getTasteResultConfidence(
@@ -82,7 +82,7 @@ describe('tasteTestSelection', () => {
       )
     ).toMatchObject({
       level: 'moderate',
-      label: 'Moderate analysis',
+      label: '보통 신뢰도',
     });
     expect(
       getTasteResultConfidence(
@@ -99,7 +99,7 @@ describe('tasteTestSelection', () => {
       )
     ).toMatchObject({
       level: 'stable',
-      label: 'Stable analysis',
+      label: '안정적인 분석',
     });
   });
 });
