@@ -43,44 +43,44 @@ export function TasteHomePoster({
             <span />
             <span />
           </span>
-          Personal taste analysis
+          개인 취향 분석
         </div>
 
         <div className="home-tags">
-          <span className="home-tag home-tag--red">Pick watched titles</span>
-          <span className="home-tag">Rate them</span>
-          <span className="home-tag">Get your taste map</span>
+          <span className="home-tag home-tag--red">본 작품 고르기</span>
+          <span className="home-tag">별점 매기기</span>
+          <span className="home-tag">취향 지도 받기</span>
         </div>
 
         <h1 className="home-title">
-          Map your
-          <em>content taste</em>
+          나의
+          <em>콘텐츠 취향 지도</em>
         </h1>
 
         <p className="home-lede">
-          Choose shows and movies you have actually watched, rate them, and get
-          a deeper analysis of what your viewing taste is built from.
+          실제로 본 영화와 시리즈를 고르고 별점을 남기면, 내 감상 취향이
+          어떤 요소로 이루어져 있는지 깊게 분석해드려요.
         </p>
 
         <div className="home-stats" aria-label="Test summary">
           <span>
-            <b>1</b> choose
+            <b>1</b> 고르기
           </span>
           <span className="home-stats-dot" />
           <span>
-            <b>2</b> rate
+            <b>2</b> 평가
           </span>
           <span className="home-stats-dot" />
-          <span>taste map</span>
+          <span>취향 분석</span>
         </div>
 
         <button
           onClick={onStart}
           className="mm-cta mm-cta--glow w-full sm:w-auto"
         >
-          Start with watched titles <span className="mm-cta-arrow">-&gt;</span>
+          본 작품 고르기 시작 <span className="mm-cta-arrow">-&gt;</span>
         </button>
-        <div className="mm-note">Free / no login / based on your ratings</div>
+        <div className="mm-note">무료 / 로그인 없이 / 내 평점 기반</div>
       </main>
     </section>
   );
